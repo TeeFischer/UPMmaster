@@ -25,7 +25,7 @@ bool isHoming = false;
 #define maxForce    200000   // maxmimum force at which the machine should e-stop
 #define touchdownForce 100   // (in gramms) force that has to be exceeded to count a touchdown
 #define pressForce   50000   // (in gramms) target force for the press test
-#define pressDeformation  5  // (in mm) target deformation for the press test
+#define pressDeformation  20  // (in mm) target deformation for the press test
 #define slowTestSpeed     1  // (in mm/s) slow speed for accurate tests
 #define slowTestsEvery  100  // every Nth test is carried out with the (slow) testSpeed
 
@@ -305,7 +305,7 @@ void pressTestPosition(){
   }
 
   // Start the test
-  Serial.println("Starting Compression Test...");
+  Serial.println("Starting Behrend Compression Test...");
   tareScale();
 
   Serial.println("Scale tared. Moving till touchdown...");
@@ -317,12 +317,28 @@ void pressTestPosition(){
   specimenHeight = getPosition();
   setSpeed(maxSpeed);
 
+  // Behrendt Anpassung
+  //specimenHeight = specimenHeight - 1.25;
+
   // back up from specimen
   Serial.print("Debug: BackupPoint: ");
   Serial.print(specimenHeight - 1);
   Serial.print(", CurrentPoint: ");
   Serial.println(getPosition());
   blockingMove(specimenHeight - 1);
+
+  // Behrendt Anpassung
+  // this loop blocks all movement and waits for any communication to start the cycles
+  String start_input;
+  Serial.println("Waiting for input 'start'...");
+  while(true){
+    if (Serial.available() > 0) {
+      start_input = Serial.readString();
+    }
+    if(start_input == "start"){
+      break;
+    }
+  }
 
   // do the number of requested press cycles
   for (long n = 0; n < input; n++){

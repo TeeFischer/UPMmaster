@@ -26,6 +26,8 @@
        float newCalibrationValue = LoadCell.getNewCalibration(known_mass);
 */
 
+#define maxValue 500000  // measurements above or below this value are regarded as error spikes
+
 //pins:
 const int HX711_dout = CONTROLLINO_D19; //mcu > HX711 dout pin
 const int HX711_sck = CONTROLLINO_D17; //mcu > HX711 sck pin
@@ -37,6 +39,16 @@ const int calVal_eepromAdress = 0;
 
 bool waage_hasUpdate(){
   return LoadCell.update();
+}
+
+float waage_getDate(){
+  float measurement = LoadCell.getData();
+
+  if (measurement < -maxValue || measurement > maxValue){
+    measurement = LoadCell.getData();
+  }
+  
+  return measurement;
 }
 
 void calibrate() {
