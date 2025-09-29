@@ -1,6 +1,6 @@
 # UPMmaster
 Universal Press (or Pull) Machine 
-Behrendt Version: Der Code wurde modifiziert um Steckversuche durchzuführen und die Kraft pro Steckversuch zu messen und per USB zu übertragen:
+Mainz Version: Der Code wurde modifiziert um Kontaktversuche mit anhaltender Presskraft durchzuführen.
 
 This Arduino script is designed to run on a Controllino Mega, therefore the Controllino library and boards have to be added to your IDE.  
 -> [Get the CONTROLLINO stuff](https://www.controllino.com/board-library-setup-in-arduino-ide/) 
