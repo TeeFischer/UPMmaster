@@ -1,8 +1,8 @@
 #include "fastStepper.h"  // Die Header-Datei einbinden
 
 // Initialisierung der Variablen (aus der Header-Datei)
-volatile long currentPosition = 0;      // Speichert die aktuelle Position des Motors
-volatile long targetPosition = 0;       // Speichert die Zielposition des Motors
+volatile long currentPosition = 0;      // Speichert die aktuelle Position des Motors (in steps)
+volatile long targetPosition = 0;       // Speichert die Zielposition des Motors (in steps)
 volatile bool direction = 0;
 volatile float speed = maxSpeed;                 // in mm/s
 unsigned int pulseInterval = 1000000 / (speed * spmm);  // Intervall für den Timer
@@ -44,7 +44,7 @@ void setupStepper(){
   interrupts();  // Unterbrechungen wieder aktivieren
 }
 
-// Interrupt-Service-Routine für Timer1
+// Interrupt-Service-Routine für Timer1 (generator for step signals)
 ISR(TIMER1_COMPA_vect) {
   if(currentPosition == targetPosition){
     pauseTimer();
@@ -69,7 +69,10 @@ void loosePosition(){
 
 
 bool isMotorRunning(){
-  if(targetPosition != currentPosition){
+  // String output = "Soll: " + String(targetPosition) + ", Ist: " + String(currentPosition);
+  // Serial.print(output);
+
+  if(currentPosition != targetPosition){
     return true;
   }
   return false;
@@ -83,6 +86,12 @@ void setSpeed(float _speed){
   Serial.println(speed);
   Serial.print("Debug: PulseInterval is set to:");
   Serial.println(pulseInterval);
+}
+
+// this function sets the target position to the current position
+// this is useful for moves, that get cancelled on purpose
+void deleteTarget(){
+  targetPosition = currentPosition;
 }
 
 // targets a position and starts the motor to go there
@@ -121,7 +130,7 @@ void moveToPosition(float pos_mm){
 }
 
 void step_relative(float move_distance_mm){
-  long position = currentPosition/(float)spmm;
+  float position = currentPosition/(float)spmm;
   if (safetyBoundsOff){
     Serial.println("Debug: Ignoring safety bounds");
     position = position + move_distance_mm;
@@ -152,6 +161,7 @@ void setDirection(bool _dir){
 
 void stopMotor(){
   pauseTimer();
+  deleteTarget();
 }
 
 // This function sets the current position manually, and deactivates the safetyBounds

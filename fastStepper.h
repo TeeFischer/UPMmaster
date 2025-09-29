@@ -70,5 +70,6 @@ void pauseTimer();              // used by stopMotor()
 void startTimer();              // used by various move commands to start the motor
 void updateTimerFrequency();    // used by setSpeed()
 void setDirection(bool _dir);   // used by various move commands
+void deleteTarget();
 
 #endif
