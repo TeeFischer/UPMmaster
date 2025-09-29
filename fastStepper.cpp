@@ -4,7 +4,7 @@
 volatile long currentPosition = 0;      // Speichert die aktuelle Position des Motors
 volatile long targetPosition = 0;       // Speichert die Zielposition des Motors
 volatile bool direction = 0;
-volatile float speed = 5;                 // in mm/s
+volatile float speed = maxSpeed;                 // in mm/s
 unsigned int pulseInterval = 1000000 / (speed * spmm);  // Intervall für den Timer
 bool timerPaused = false;               // Gibt an, ob der Timer pausiert ist
 bool safetyBoundsOff = true;           // Schutz für Grenzwerte der Bewegung

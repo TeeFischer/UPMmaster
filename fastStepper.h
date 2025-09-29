@@ -31,10 +31,10 @@
 
 // Parameter:
 #define endstopNormallyOpen true
-#define invert false                  // change to true or false if motor turns the wrong way
+#define invert true                  // change to true or false if motor turns the wrong way
 #define spmm 6400                     // 6400 (microsteps pro umdrehung)* 5 (getriebe)/ 5 (spindel) = 6400
 // #define spmm 12800                   // value for finer microstepping
-#define maxSpeed 5                    // maximum allowed Speed (in mm/s), if set too high the pulseInterval gets too short
+#define maxSpeed 4                    // maximum allowed Speed (in mm/s), if set too high the pulseInterval gets too short
 #define maxDistance 150               // maximum distance (in mm) that is reasonable to move on the machine (e.g. maximum travel)
 #define maxSteps maxDistance*spmm
 

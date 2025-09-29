@@ -22,9 +22,9 @@ volatile bool eStop_old = false;
 bool isHoming = false;
 
 // User Settings
-#define maxForce    200000   // maxmimum force at which the machine should e-stop
+#define maxForce    150000   // maxmimum force at which the machine should e-stop
 #define touchdownForce 100   // (in gramms) force that has to be exceeded to count a touchdown
-#define pressForce   50000   // (in gramms) target force for the press test
+#define pressForce   5000   // (in gramms) target force for the press test
 #define pressDeformation  20  // (in mm) target deformation for the press test
 #define slowTestSpeed     1  // (in mm/s) slow speed for accurate tests
 #define slowTestsEvery  100  // every Nth test is carried out with the (slow) testSpeed
@@ -141,7 +141,7 @@ void loop() {
     else if (inByte == 'm') moveRelativeMenu(); //move a relative distance
     else if (inByte == 'f') moveAbsoluteMenu(); //move fast to a specified position
     else if (inByte == 'p') pressTestPosition(); //carry out a compression test
-    else if (inByte == 'k') pressTestForce(); //carry out a compression test
+    else if (inByte == 'k') pressTestForceMainz(); //carry out a compression test
     else if (inByte == 'z') setMotorSpeed(); //read the set speed from the stepper
     else if (inByte == 'e') clear_eStop(); //clear eStop
   }  // end of recieve commands
@@ -222,12 +222,13 @@ void setMotorSpeed(){
 } // end of setMotorSpeed()
 
 // This function carrys out a compression test until a specified force is reached
-void pressTestForce(){
+void pressTestForceMainz(){
   float input = 0;
-  Serial.print("Compression Test (Force: ");
+  Serial.print("Compression Test Mainz (Standard force: ");
   Serial.print(pressForce);
-  Serial.println(" gramms)\nHow many Press Cycles:");
-  
+  Serial.println(" gramms)\nHow much force in gramms?");
+
+  // this loop blocks all movement and communication
   while(true){
     if (Serial.available() > 0) {
       input = Serial.parseFloat();
@@ -237,6 +238,7 @@ void pressTestForce(){
     }
   }
 
+  // Confirm the entered number to the user
   if(input == 0){
     Serial.println("Error: No cycles were entered!");
   }
@@ -251,6 +253,7 @@ void pressTestForce(){
   tareScale();
 
   Serial.println("Scale tared. Moving till touchdown...");
+  setSpeed(slowTestSpeed*2);
   moveTillForce("down", touchdownForce);
   float specimenHeight = getPosition();
 
@@ -261,18 +264,12 @@ void pressTestForce(){
   Serial.println(getPosition());
   blockingMove(specimenHeight - 1);
 
-  // do the number of requested press cycles
-  for (int n = 0; n < input; n++){
-    Serial.print("Press cycle: ");
-    Serial.println(n);
-
-    moveTillForce("down", pressForce, 0);
-    Serial.print("Debug: BackupPoint: ");
-    Serial.println(specimenHeight - 1);
-    blockingMove(specimenHeight - 1);
-  }
-
-  Serial.println("Test complete!");
+  
+  setSpeed(slowTestSpeed);
+  moveTillForce("down", input);
+  Serial.println("Test running...");
+  
+  holdForce(input, 100);
 }  // end of pressTestForce()
 
 // This function carrys out a compression test until a specified deformation is reached
@@ -555,6 +552,35 @@ void blockingMove(float _pos){
   stopMotor();
 }  // end of blockingMove()
 
-	   
-									 
-								   
+void holdForce(float holdingForce, float tolerance){
+
+  while(isMotorRunning() && digitalRead(eStopPin) == 1){
+    if (waage_hasUpdate()) {
+      float measuredForce = getScaleAndPosition();
+      if (measuredForce > maxForce){
+        stopMotor();
+        digital_eStop = true;
+        String output = "Stopped due to MaxForce; Measured Force:" + String(measuredForce, 0);
+        Serial.println(output);
+        break;
+      }
+
+      if (measuredForce < holdingForce - tolerance){
+        moveTillForce("down", holdingForce);
+        String output = "Too little force; Measured Force:" + String(measuredForce, 0);
+        Serial.println(output);
+      }
+      else if (measuredForce > holdingForce + tolerance){
+        moveTillForce("up", holdingForce);
+        String output = "Too much force; Measured Force:" + String(measuredForce, 0);
+        Serial.println(output);
+      }
+
+    }
+#if debugRunCommands
+    Serial.println("Run in blockingMove()");
+#endif
+  }
+  
+  stopMotor();
+}  // end of blockingMove()
